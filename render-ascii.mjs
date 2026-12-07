@@ -28,7 +28,7 @@ const smooth = (a,b,v) => {const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
 const wrap = v => ((v%1)+1)%1;
 const TAU=Math.PI*2;
 const n=(x,y)=>{const a=Math.sin(x*127.1+y*311.7)*43758.5453;return a-Math.floor(a)};
-const at=(x,y,k)=>rgb[(Math.min(rows-1,Math.max(0,y))*cols+Math.min(cols-1,Math.max(0,x)))*3+k];
+const at=(x,y,k)=>rgb[(y*cols+Math.min(cols-1,Math.max(0,x)))*3+k];
 const red=(r,g,b)=>clamp((r-Math.max(g,b)-16)/50);
 // Soft framing guide for this source portrait; the glyphs still come from the PNG.
 const figure=[[.29,.34,.68],[.35,.31,.72],[.48,.29,.75],[.56,.25,.78],[.69,.19,.84],[.8,.22,.85],[.94,.26,.84],[1,.28,.8]];
@@ -43,8 +43,6 @@ function subject(u,v,r,g,b){
 const flame=Array.from({length:37},(_,i)=>[n(i,3),n(i,5),n(i,7)]);
 function frame(t, raster) {
   const groups = new Map();
-  const yaw = Math.sin(TAU*t)*.92 + Math.sin(2*TAU*t)*.08;
-  const tilt = Math.sin(TAU*t-.28)*.13;
   if(raster) for(let j=0;j<raster.length;j+=3){raster[j]=6;raster[j+1]=3;raster[j+2]=9;}
   function mark(x,y,s,c) {
     if(raster) {
@@ -66,24 +64,9 @@ function frame(t, raster) {
     const r0=at(x,y,0), g0=at(x,y,1), b0=at(x,y,2);
     // Cloth motion is a small inverse warp masked by the original red fabric.
     const cloth=red(r0,g0,b0)*smooth(.46,.79,v);
-    const clothX=cloth*(1.15*Math.sin(TAU*t+v*13)+.38*Math.sin(2*TAU*t-v*21));
-    // Pivot around the neck. Shift and compress the two sides of the head
-    // asymmetrically to suggest yaw while the horns follow the head tilt.
-    const dx=u-.535;
-    const dy=(v-.33)*h/w;
-    const head=(1-smooth(.16,.27,Math.abs(dx)))*(1-smooth(.27,.40,v));
-    const face=smooth(.08,.18,v)*(1-smooth(.30,.38,v));
-    const width=1-.12*yaw*yaw-.19*yaw*clamp(dx/.145+1,2)+.19*yaw;
-    const xWarp=dx/width-dx+tilt*dy-yaw*(.027+.024*face);
-    const yWarp=(-tilt*dx+.009*yaw*face)*(w/h);
-    const sx=x+clothX+head*xWarp*cols;
-    const sy=y+head*yWarp*rows;
-    const a=Math.floor(sx), d=Math.floor(sy), f=sx-a, gWeight=sy-d;
-    const [r,g,b]=[0,1,2].map(k=>{
-      const top=at(a,d,k)*(1-f)+at(a+1,d,k)*f;
-      const bottom=at(a,d+1,k)*(1-f)+at(a+1,d+1,k)*f;
-      return top*(1-gWeight)+bottom*gWeight;
-    });
+    const sx=x+cloth*(1.15*Math.sin(TAU*t+v*13)+.38*Math.sin(2*TAU*t-v*21));
+    const a=Math.floor(sx), f=sx-a;
+    const [r,g,b]=[0,1,2].map(k=>at(a,y,k)*(1-f)+at(a+1,y,k)*f);
     const gray=(.2126*r+.7152*g+.0722*b)/255;
     const crimson=red(r,g,b);
     // Frame the subject: leave the peripheral ruins visible at low contrast.

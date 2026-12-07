@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="profile.png">
-  <img src="profile.gif" width="960" alt="Wurhitzi — desktop tools and interactive stories. An animated ASCII portrait with a turning head and crimson highlights.">
+  <img src="profile.gif" width="960" alt="Wurhitzi — desktop tools and interactive stories. An animated ASCII portrait with moving fabric and drifting embers.">
 </picture>
 
 ### [OhMySystem](https://github.com/shastitko1970-netizen/OhMySystem)
